@@ -10,7 +10,6 @@ const SECTIONS = [
   { id: "voice", title: "Brand Voice & Visuals", icon: "🎨" },
   { id: "state", title: "Current State", icon: "📊" },
   { id: "goals", title: "Goals", icon: "🎯" },
-  { id: "plan", title: "Grand Studio Plan", icon: "📦" },
   { id: "content", title: "Content Preferences", icon: "🎬" },
   { id: "brief", title: "Your Brief", icon: "📋" },
 ];
@@ -39,7 +38,7 @@ const CHALLENGE_OPTIONS = ["Growing followers", "Engagement", "Content ideas", "
 const GOAL_OPTIONS = ["Brand awareness", "Follower growth", "Website traffic", "Lead generation", "Direct sales", "Community building", "Thought leadership", "Recruiting", "Product launch", "Social cause"];
 const TIMELINE_OPTIONS = ["ASAP", "1–3 months", "3–6 months", "6–12 months", "Ongoing"];
 const CAPACITY_OPTIONS = ["Solo founder", "Internal team", "Creator/freelancer", "Agency", "AI-first", "Mix"];
-const BUDGET_OPTIONS = ["$0 (organic only)", "$800–$2,000", "$2,000–$3,000", "$3,000+", "Flexible"];
+const BUDGET_OPTIONS = ["$800–$2,000", "$2,000–$3,000", "$3,000+", "Flexible"];
 const FORMAT_OPTIONS = ["Short video", "Long video", "Carousels", "Static images", "Text posts", "Stories", "Live streams", "Behind-the-scenes", "UGC", "Infographics", "Memes", "Podcast clips", "Email", "Blog", "AI visuals"];
 const AVOID_OPTIONS = ["Political/divisive", "Humor/sarcasm", "Personal/private", "Competitor mentions", "Hard sells", "Trend-chasing", "Open to anything", "Other"];
 const UPCOMING_OPTIONS = ["Product launch", "Seasonal campaign", "Event", "Sale/promo", "Evergreen focus", "Multiple"];
@@ -258,6 +257,9 @@ function SectionAudience({ data, onChange }) {
       <Question label="Primary age group"><ChipGroup options={AGE_OPTIONS} selected={d.age} onToggle={(v) => set("age", v)} /></Question>
       <Question label="Gender skew"><ChipGroup options={GENDER_OPTIONS} selected={d.gender} onToggle={(v) => set("gender", v)} /></Question>
       <Question label="Location"><ChipGroup options={LOCATION_OPTIONS} selected={d.location} onToggle={(v) => set("location", v)} /></Question>
+      {d.location === "Other" && (
+        <Question label="Where do you operate from?"><TextInput value={d.locationOther || ""} onChange={(v) => set("locationOther", v)} placeholder="e.g. Southeast Asia, Africa, Caribbean..." /></Question>
+      )}
       <Question label="Income level"><ChipGroup options={INCOME_OPTIONS} selected={d.income} onToggle={(v) => set("income", v)} /></Question>
       <Question label="What does your audience value?" hint="Pick up to 4"><ChipGroup options={VALUES_OPTIONS} selected={d.values} onToggle={(v) => set("values", v)} multi max={4} /></Question>
       <Question label="Where do they hang out online?" hint="Select all"><ChipGroup options={PLATFORM_OPTIONS} selected={d.platforms} onToggle={(v) => set("platforms", v)} multi /></Question>
@@ -292,6 +294,9 @@ function SectionState({ data, onChange }) {
       <Question label="Approximate total followers"><ChipGroup options={FOLLOWERS_OPTIONS} selected={d.followers} onToggle={(v) => set("followers", v)} /></Question>
       <Question label="Current posting frequency"><ChipGroup options={POST_FREQ_OPTIONS} selected={d.frequency} onToggle={(v) => set("frequency", v)} /></Question>
       <Question label="Biggest challenges" hint="Pick up to 3"><ChipGroup options={CHALLENGE_OPTIONS} selected={d.challenges} onToggle={(v) => set("challenges", v)} multi max={3} /></Question>
+      {(d.challenges || []).includes("Other") && (
+        <Question label="Describe your challenge"><TextInput value={d.challengesOther || ""} onChange={(v) => set("challengesOther", v)} placeholder="Tell us more about your challenge..." multiline /></Question>
+      )}
       <Question label="Any wins or viral moments?"><ChipGroup options={WINS_OPTIONS} selected={d.wins} onToggle={(v) => set("wins", v)} /></Question>
       {d.wins === "Yes — details below" && (
         <Question label="Tell me about it"><TextInput value={d.winsDetail || ""} onChange={(v) => set("winsDetail", v)} placeholder="What happened?" multiline /></Question>
@@ -310,50 +315,7 @@ function SectionGoals({ data, onChange }) {
       <Question label="Timeline"><ChipGroup options={TIMELINE_OPTIONS} selected={d.timeline} onToggle={(v) => set("timeline", v)} /></Question>
       <Question label="Who will execute?"><ChipGroup options={CAPACITY_OPTIONS} selected={d.capacity} onToggle={(v) => set("capacity", v)} /></Question>
       <Question label="Monthly budget range"><ChipGroup options={BUDGET_OPTIONS} selected={d.budget} onToggle={(v) => set("budget", v)} /></Question>
-    </>
-  );
-}
-
-function SectionPlan({ data, onChange }) {
-  const d = data.plan || {};
-  const set = (k, v) => onChange("plan", { ...d, [k]: v });
-  const name = data.fundamentals?.name || "Your Brand";
-  const plans = [
-    { key: "small", label: "Small Business", price: "$700/mo", color: "#2d8a4e", items: ["12 posts", "4 carousels/reels", "1 Meta campaign (2 ad sets)", "2 ad creatives", "A/B testing", "Analytics + calendar"] },
-    { key: "growth", label: "Growth", price: "$1,899/mo", color: "#2563eb", items: ["20 posts", "6 carousels/reels + Stories", "2 Meta campaigns (4 ad sets)", "1 YouTube campaign", "4 ad creatives", "2hrs photo/video"] },
-    { key: "custom", label: `${name} Custom ★`, price: "$2,799/mo", color: "#7c3aed", items: ["25 posts", "8 carousels/reels + Stories", "3 Meta campaigns (9 ad sets)", "9 ad creatives", "YouTube + LinkedIn ads", "4hrs photo/video"] },
-  ];
-  return (
-    <>
-      <Question label="Which plan fits best?">
-        <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
-          {plans.map((p) => (
-            <button
-              key={p.key}
-              onClick={() => set("selected", p.key)}
-              style={{
-                display: "flex", flexDirection: "column", gap: 8,
-                padding: "18px 20px", borderRadius: 14, textAlign: "left",
-                border: d.selected === p.key ? `2.5px solid ${p.color}` : "1.5px solid #d0d0d8",
-                background: d.selected === p.key ? `${p.color}0a` : "#fff",
-                cursor: "pointer", fontFamily: "'DM Sans', sans-serif",
-                transition: "all 0.2s ease", position: "relative",
-              }}
-            >
-              {p.key === "custom" && (
-                <span style={{ position: "absolute", top: -10, right: 16, background: p.color, color: "#fff", fontSize: 10, fontWeight: 700, padding: "3px 10px", borderRadius: 100, letterSpacing: 0.5 }}>RECOMMENDED</span>
-              )}
-              <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-                <span style={{ fontWeight: 700, fontSize: 15, color: "#1a1a2e" }}>{p.label}</span>
-                <span style={{ fontWeight: 700, fontSize: 15, color: p.color }}>{p.price}</span>
-              </div>
-              <div style={{ fontSize: 12, color: "#666", lineHeight: 1.6 }}>{p.items.join(" · ")}</div>
-            </button>
-          ))}
-        </div>
-      </Question>
-      <p style={{ fontFamily: "'DM Sans', sans-serif", fontSize: 12, color: "#888", marginTop: -12 }}>All plans: 3-month minimum. Ad spend not included (~$500/mo min). 20% ad management fee.</p>
-      <Question label="Add-ons or special requests"><TextInput value={d.addons || ""} onChange={(v) => set("addons", v)} placeholder='e.g. "Extra photo shoot" or "none"' /></Question>
+      <Question label="In your own words, describe what success looks like after 3 months of working with us"><TextInput value={d.successVision || ""} onChange={(v) => set("successVision", v)} placeholder="What does success look like for you?" multiline /></Question>
     </>
   );
 }
@@ -384,9 +346,7 @@ function generateBrief(data) {
   const vo = data.voice || {};
   const s = data.state || {};
   const g = data.goals || {};
-  const pl = data.plan || {};
   const c = data.content || {};
-  const planMap = { small: "Small Business — $700/mo", growth: "Growth — $1,899/mo", custom: `${f.name || "Custom"} Custom — $2,799/mo` };
   return `═══════════════════════════════════════
   BRAND INTELLIGENCE BRIEF: ${(f.name || "BRAND").toUpperCase()}
 ═══════════════════════════════════════
@@ -420,7 +380,7 @@ function generateBrief(data) {
 👤 TARGET AUDIENCE
    Age: ${a.age || "—"}
    Gender: ${a.gender || "—"}
-   Location: ${a.location || "—"}
+   Location: ${a.location || "—"}${a.location === "Other" && a.locationOther ? " — " + a.locationOther : ""}
    Income: ${a.income || "—"}
    Values: ${arr(a.values)}
    Platforms: ${arr(a.platforms)}
@@ -442,7 +402,7 @@ function generateBrief(data) {
    Social Links: ${s.socialLinks || "—"}
    Followers: ${s.followers || "—"}
    Posting Frequency: ${s.frequency || "—"}
-   Challenges: ${arr(s.challenges)}
+   Challenges: ${arr(s.challenges)}${s.challengesOther ? " — " + s.challengesOther : ""}
    Wins: ${s.wins || "—"}${s.winsDetail ? " — " + s.winsDetail : ""}
 
 🎯 GOALS & STRATEGY
@@ -451,13 +411,8 @@ function generateBrief(data) {
    Timeline: ${g.timeline || "—"}
    Budget: ${g.budget || "—"}
    Execution: ${g.capacity || "—"}
+   Success Vision: ${g.successVision || "—"}
    Formats: ${arr(c.formats)}
-
-📦 GRAND STUDIO PLAN
-   Plan: ${planMap[pl.selected] || "—"}
-   Add-ons: ${pl.addons || "None"}
-   Recommended Ad Budget: ~$500/mo minimum
-   Ad Management Fee: 20% of spend
 
 ⚠️ NOTES & GUARDRAILS
    Avoid: ${arr(c.avoid)}
@@ -469,15 +424,14 @@ function generateBrief(data) {
 }
 
 function BriefView({ data }) {
-  const [copied, setCopied] = useState(false);
-  const [emailStatus, setEmailStatus] = useState("idle"); // idle | sending | sent | error
-  const [emailError, setEmailError] = useState("");
+  const [submitStatus, setSubmitStatus] = useState("idle"); // idle | sending | sent | error
+  const [submitError, setSubmitError] = useState("");
   const brief = generateBrief(data);
   const brandName = data.fundamentals?.name || "New Client";
 
-  const handleSendEmail = async () => {
-    setEmailStatus("sending");
-    setEmailError("");
+  const handleSubmit = async () => {
+    setSubmitStatus("sending");
+    setSubmitError("");
     try {
       const res = await fetch("/api/send-brief", {
         method: "POST",
@@ -494,75 +448,65 @@ function BriefView({ data }) {
       if (!res.ok) {
         throw new Error(result.details || result.error || "Send failed");
       }
-      setEmailStatus("sent");
+      setSubmitStatus("sent");
     } catch (err) {
-      setEmailStatus("error");
-      setEmailError(err.message || "Something went wrong");
+      setSubmitStatus("error");
+      setSubmitError(err.message || "Something went wrong");
     }
   };
 
-  const emailButtonStyle = {
-    idle: { bg: "#2563eb", text: "Email Brief to Grand Studio ✉", cursor: "pointer" },
-    sending: { bg: "#6b7280", text: "Sending…", cursor: "wait" },
-    sent: { bg: "#2d8a4e", text: "✓ Email Sent Successfully", cursor: "default" },
+  const buttonStyle = {
+    idle: { bg: "#1a1a2e", text: "Submit", cursor: "pointer" },
+    sending: { bg: "#6b7280", text: "Submitting…", cursor: "wait" },
+    sent: { bg: "#2d8a4e", text: "✓ Submitted Successfully", cursor: "default" },
     error: { bg: "#dc2626", text: "✕ Failed — Click to Retry", cursor: "pointer" },
-  }[emailStatus];
+  }[submitStatus];
 
   return (
     <div>
-      <div style={{ textAlign: "center", marginBottom: 24 }}>
+      <div style={{ textAlign: "center", marginBottom: 32 }}>
         <div style={{ fontSize: 36, marginBottom: 8 }}>📋</div>
-        <h2 style={{ fontFamily: "'Playfair Display', serif", fontSize: 22, color: "#1a1a2e", margin: 0 }}>Your Brand Intelligence Brief</h2>
-        <p style={{ fontFamily: "'DM Sans', sans-serif", fontSize: 13, color: "#888", marginTop: 6 }}>Copy this into Strategy & Content GPT or Trends & Optimization GPT.</p>
-      </div>
-      <pre style={{
-        fontFamily: "'DM Mono', 'Courier New', monospace", fontSize: 12, lineHeight: 1.7,
-        background: "#1a1a2e", color: "#f0e6d3", padding: 24, borderRadius: 14,
-        overflowX: "auto", whiteSpace: "pre-wrap", wordBreak: "break-word",
-      }}>{brief}</pre>
-
-      {/* Action buttons */}
-      <div style={{ display: "flex", gap: 12, marginTop: 16, flexWrap: "wrap" }}>
-        <button
-          onClick={() => { navigator.clipboard.writeText(brief); setCopied(true); setTimeout(() => setCopied(false), 2000); }}
-          style={{
-            flex: 1, minWidth: 200, padding: "14px 0",
-            borderRadius: 12, border: "none", background: copied ? "#2d8a4e" : "#1a1a2e",
-            color: "#f0e6d3", fontFamily: "'DM Sans', sans-serif", fontSize: 14, fontWeight: 600,
-            cursor: "pointer", transition: "background 0.3s",
-          }}
-        >{copied ? "✓ Copied" : "Copy Brief"}</button>
-
-        <button
-          onClick={() => { if (emailStatus !== "sending" && emailStatus !== "sent") handleSendEmail(); }}
-          disabled={emailStatus === "sending" || emailStatus === "sent"}
-          style={{
-            flex: 1, minWidth: 200, padding: "14px 0",
-            borderRadius: 12, border: "none", background: emailButtonStyle.bg,
-            color: "#fff", fontFamily: "'DM Sans', sans-serif", fontSize: 14, fontWeight: 600,
-            cursor: emailButtonStyle.cursor, transition: "background 0.3s",
-            opacity: emailStatus === "sending" ? 0.8 : 1,
-          }}
-        >{emailButtonStyle.text}</button>
+        <h2 style={{ fontFamily: "'Playfair Display', serif", fontSize: 22, color: "#1a1a2e", margin: "0 0 16px" }}>Client Questionnaire</h2>
+        <p style={{ fontFamily: "'DM Sans', sans-serif", fontSize: 14, color: "#555", lineHeight: 1.7, maxWidth: 520, margin: "0 auto 12px" }}>
+          Thank you for taking the time to complete this questionnaire. Your responses are essential in helping us craft strategies that are not only effective, but deeply aligned with who you are as a brand.
+        </p>
+        <p style={{ fontFamily: "'DM Sans', sans-serif", fontSize: 14, color: "#555", lineHeight: 1.7, maxWidth: 520, margin: "0 auto 12px" }}>
+          The information you share will guide us in understanding your vision, defining your voice, and identifying the best ways to connect with your ideal audience. Every answer helps us build a customized plan designed to represent your brand authentically and deliver meaningful results.
+        </p>
+        <p style={{ fontFamily: "'DM Sans', sans-serif", fontSize: 14, color: "#555", lineHeight: 1.7, maxWidth: 520, margin: "0 auto" }}>
+          Please be as detailed and honest as possible. The more we know, the better we can serve you.
+        </p>
       </div>
 
-      {emailStatus === "error" && emailError && (
+      <button
+        onClick={() => { if (submitStatus !== "sending" && submitStatus !== "sent") handleSubmit(); }}
+        disabled={submitStatus === "sending" || submitStatus === "sent"}
+        style={{
+          width: "100%", padding: "16px 0",
+          borderRadius: 12, border: "none", background: buttonStyle.bg,
+          color: "#f0e6d3", fontFamily: "'DM Sans', sans-serif", fontSize: 15, fontWeight: 600,
+          cursor: buttonStyle.cursor, transition: "background 0.3s",
+          opacity: submitStatus === "sending" ? 0.8 : 1,
+        }}
+      >{buttonStyle.text}</button>
+
+      {submitStatus === "error" && submitError && (
         <div style={{
           marginTop: 10, padding: "10px 14px", borderRadius: 8,
           background: "#fef2f2", border: "1px solid #fecaca", color: "#991b1b",
           fontFamily: "'DM Sans', sans-serif", fontSize: 12,
         }}>
-          Error: {emailError}
+          Error: {submitError}
         </div>
       )}
 
-      {emailStatus === "sent" && (
+      {submitStatus === "sent" && (
         <div style={{
           marginTop: 10, padding: "10px 14px", borderRadius: 8,
           background: "#f0fdf4", border: "1px solid #bbf7d0", color: "#166534",
           fontFamily: "'DM Sans', sans-serif", fontSize: 12,
         }}>
-          Brief emailed to grandstudioky@gmail.com and mark@grandstudio.ky
+          Your questionnaire has been submitted successfully. We'll be in touch soon!
         </div>
       )}
     </div>
@@ -578,7 +522,7 @@ export default function BrandIntakeApp() {
 
   const activeSections = mode
     ? (mode === "quick"
-      ? SECTIONS.filter((s) => ["welcome","fundamentals","backstory","vision","products","audience","voice","state","goals","plan","content","brief"].includes(s.id))
+      ? SECTIONS.filter((s) => ["welcome","fundamentals","backstory","vision","products","audience","voice","state","goals","content","brief"].includes(s.id))
       : SECTIONS)
     : [SECTIONS[0]];
 
@@ -599,7 +543,6 @@ export default function BrandIntakeApp() {
     voice: <SectionVoice data={data} onChange={handleChange} />,
     state: <SectionState data={data} onChange={handleChange} />,
     goals: <SectionGoals data={data} onChange={handleChange} />,
-    plan: <SectionPlan data={data} onChange={handleChange} />,
     content: <SectionContent data={data} onChange={handleChange} />,
     brief: <BriefView data={data} />,
   };
