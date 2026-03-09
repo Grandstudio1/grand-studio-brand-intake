@@ -47,6 +47,10 @@ const FOLLOWERS_OPTIONS = ["0–500", "500–2K", "2K–10K", "10K–50K", "50K�
 const POST_FREQ_OPTIONS = ["Haven't started", "Sporadic", "1–2x/week", "3–5x/week", "Daily", "Multiple/day"];
 const WINS_OPTIONS = ["Yes — details below", "Maybe, not sure what worked", "Not yet", "N/A"];
 
+function Logo({ size = 32 }) {
+  return <img src="/logo.png" alt="Grand Studio" style={{ width: size, height: size, objectFit: "contain" }} />;
+}
+
 /* ─── Tiny Components ─── */
 
 function Chip({ label, selected, onClick }) {
@@ -154,7 +158,7 @@ function WelcomeSection({ onStart }) {
   const [mode, setMode] = useState(null);
   return (
     <div style={{ textAlign: "center", padding: "20px 0" }}>
-      <div style={{ fontSize: 48, marginBottom: 8 }}>✦</div>
+      <Logo size={64} />
       <h1 style={{ fontFamily: "'Playfair Display', serif", fontSize: 28, fontWeight: 700, color: "#1a1a2e", marginBottom: 8 }}>Grand Studio</h1>
       <p style={{ fontFamily: "'DM Sans', sans-serif", fontSize: 15, color: "#666", marginBottom: 32, maxWidth: 420, margin: "0 auto 32px" }}>
         Build your Brand Intelligence Brief — a strategic foundation for your content, ads, and growth.
@@ -465,7 +469,7 @@ function BriefView({ data }) {
   return (
     <div>
       <div style={{ textAlign: "center", marginBottom: 32 }}>
-        <div style={{ fontSize: 36, marginBottom: 8 }}>📋</div>
+        <div style={{ marginBottom: 8 }}><Logo size={48} /></div>
         <h2 style={{ fontFamily: "'Playfair Display', serif", fontSize: 22, color: "#1a1a2e", margin: "0 0 16px" }}>Client Questionnaire</h2>
         <p style={{ fontFamily: "'DM Sans', sans-serif", fontSize: 14, color: "#555", lineHeight: 1.7, maxWidth: 520, margin: "0 auto 12px" }}>
           Thank you for taking the time to complete this questionnaire. Your responses are essential in helping us craft strategies that are not only effective, but deeply aligned with who you are as a brand.
@@ -556,7 +560,7 @@ export default function BrandIntakeApp() {
       <div style={{ background: "#1a1a2e", padding: "16px 24px", flexShrink: 0 }}>
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", maxWidth: 640, margin: "0 auto" }}>
           <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
-            <span style={{ color: "#f0e6d3", fontSize: 18 }}>✦</span>
+            <Logo size={24} />
             <span style={{ color: "#f0e6d3", fontFamily: "'Playfair Display', serif", fontWeight: 600, fontSize: 16 }}>Grand Studio</span>
           </div>
           {mode && (
@@ -594,7 +598,7 @@ export default function BrandIntakeApp() {
                     transition: "all 0.2s",
                   }}
                 >
-                  <span style={{ fontSize: 14 }}>{done ? "✓" : s.icon}</span>
+                  {done ? <span style={{ fontSize: 14 }}>✓</span> : <Logo size={16} />}
                   <span style={{ fontSize: 12, fontWeight: active ? 600 : 400, color: "#1a1a2e", textAlign: "left" }}>{s.title}</span>
                 </button>
               );
@@ -606,7 +610,7 @@ export default function BrandIntakeApp() {
         <div ref={contentRef} style={{ flex: 1, overflowY: "auto", padding: "32px 28px 120px" }}>
           {sec.id !== "welcome" && sec.id !== "brief" && (
             <div style={{ marginBottom: 28 }}>
-              <span style={{ fontSize: 28, display: "block", marginBottom: 4 }}>{sec.icon}</span>
+              <Logo size={36} />
               <h2 style={{ fontFamily: "'Playfair Display', serif", fontSize: 22, fontWeight: 600, color: "#1a1a2e", margin: 0 }}>{sec.title}</h2>
             </div>
           )}
@@ -638,7 +642,7 @@ export default function BrandIntakeApp() {
               background: "#1a1a2e", color: "#f0e6d3", fontFamily: "'DM Sans', sans-serif",
               fontSize: 13, fontWeight: 600, cursor: "pointer",
             }}
-          >{currentSection >= activeSections.length - 2 ? "Generate Brief ✦" : "Continue →"}</button>
+          >{currentSection >= activeSections.length - 2 ? "Submit" : "Continue →"}</button>
         </div>
       )}
     </div>
