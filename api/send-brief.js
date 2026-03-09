@@ -13,6 +13,10 @@ export default async function handler(req, res) {
     return res.status(405).json({ error: "Method not allowed" });
   }
 
+  if (!process.env.RESEND_API_KEY) {
+    return res.status(500).json({ error: "Email service not configured", details: "RESEND_API_KEY environment variable is missing" });
+  }
+
   const { brief, brandName } = req.body;
 
   if (!brief) {

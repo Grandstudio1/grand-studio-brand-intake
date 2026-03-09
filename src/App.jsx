@@ -484,7 +484,13 @@ function BriefView({ data }) {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ brief, brandName }),
       });
-      const result = await res.json();
+      const text = await res.text();
+      let result;
+      try {
+        result = JSON.parse(text);
+      } catch {
+        throw new Error(text || "Server returned an invalid response");
+      }
       if (!res.ok) {
         throw new Error(result.details || result.error || "Send failed");
       }
