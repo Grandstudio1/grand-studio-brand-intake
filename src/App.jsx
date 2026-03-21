@@ -469,7 +469,7 @@ function SectionIdentity({ data, onChange }) {
       <Question label="Brand essence" hint="In one sentence, what is the philosophical anchor of your brand? What does it stand for at the deepest level?">
         <TextInput value={d.essence || ""} onChange={(v) => set("essence", v)} placeholder='e.g. "Made to outlast the moment." / "Where nature meets nurture." / "Quiet luxury, earned through craft."' />
       </Question>
-      <Question label="Personality — three words" hint='If you had to describe your brand's personality in exactly three words, what would they be?'>
+      <Question label="Personality — three words" hint="If you had to describe your brand's personality in exactly three words, what would they be?">
         <TextInput value={d.threeWords || ""} onChange={(v) => set("threeWords", v)} placeholder='e.g. "Sparse. Earnest. Enduring." / "Warm. Playful. Grounded."' />
       </Question>
       <Question label="Personality metaphor" hint="If your brand were a person, who would they be? Describe their lifestyle, taste, habits, and how they carry themselves.">
