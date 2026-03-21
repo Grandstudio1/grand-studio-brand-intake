@@ -488,7 +488,7 @@ function SectionAudience({ data, onChange }) {
   return (
     <>
       <SubHeading>Primary Audience</SubHeading>
-      <Question label="Describe your core customer or audience" hint="Include age range, values, lifestyle, what they're drawn to, how they make purchasing decisions, and where they spend time online.">
+      <Question label="Describe your core customer or audience" hint="Include age range, values, lifestyle, what they&apos;re drawn to, how they make purchasing decisions, and where they spend time online.">
         <TextInput value={d.primaryDesc || ""} onChange={(v) => set("primaryDesc", v)} placeholder="Our ideal customer is..." multiline />
       </Question>
       <Question label="Primary age group"><ChipGroup options={AGE_OPTIONS} selected={d.age} onToggle={(v) => set("age", v)} /></Question>
@@ -632,7 +632,7 @@ function SectionSignals({ data, onChange }) {
   const set = (k, v) => onChange("signals", { ...d, [k]: v });
   return (
     <>
-      <Question label="Positive signals" hint="List visual qualities and keywords that your brand content should always aim for. These steer the AI toward your brand's look.">
+      <Question label="Positive signals" hint="List visual qualities and keywords that your brand content should always aim for. These steer the AI toward your brand&apos;s look.">
         <TextInput value={d.positive || ""} onChange={(v) => set("positive", v)} placeholder='e.g. "warm earthy tones, editorial quality, natural textures, golden hour light, handcrafted feel, intimate close-ups"' multiline />
       </Question>
     </>
