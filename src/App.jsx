@@ -323,8 +323,12 @@ function ToneMix({ value, onChange }) {
 
 /* ─── Section Renderers ─── */
 
-function WelcomeSection({ onStart }) {
+function WelcomeSection({ onStart, onResume }) {
   const [mode, setMode] = useState(null);
+  const saved = loadSavedProgress();
+  const hasSaved = saved && saved.mode && saved.data && Object.keys(saved.data).length > 0;
+  const savedTime = hasSaved ? new Date(saved.savedAt).toLocaleDateString(undefined, { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" }) : "";
+
   return (
     <div style={{ textAlign: "center", padding: "20px 0" }}>
       <div style={{ marginBottom: 16 }}><Logo width={220} /></div>
@@ -334,6 +338,40 @@ function WelcomeSection({ onStart }) {
       <p style={{ fontFamily: "'DM Sans', sans-serif", fontSize: 13, color: "#999", marginBottom: 32, maxWidth: 480, margin: "0 auto 32px" }}>
         The more detail you provide, the more accurately we can generate on-brand content for your campaign. Don't worry if you can't answer everything right away — we can fill in gaps together during onboarding.
       </p>
+
+      {hasSaved && (
+        <div style={{ maxWidth: 380, margin: "0 auto 20px" }}>
+          <button
+            onClick={() => onResume(saved)}
+            style={{
+              display: "flex", alignItems: "center", gap: 14, width: "100%",
+              padding: "16px 20px", borderRadius: 14,
+              border: "2px solid #2d8a4e",
+              background: "#f0fdf4",
+              color: "#166534",
+              cursor: "pointer", textAlign: "left", fontFamily: "'DM Sans', sans-serif",
+              transition: "all 0.25s ease",
+            }}
+          >
+            <span style={{ fontSize: 22 }}>📝</span>
+            <div style={{ flex: 1 }}>
+              <div style={{ fontWeight: 600, fontSize: 14 }}>Resume saved progress</div>
+              <div style={{ fontSize: 12, opacity: 0.7 }}>
+                {saved.data.fundamentals?.name || "Untitled"} — saved {savedTime}
+              </div>
+            </div>
+          </button>
+          <button
+            onClick={() => { clearProgress(); window.location.reload(); }}
+            style={{
+              marginTop: 8, background: "none", border: "none", color: "#999",
+              fontSize: 12, cursor: "pointer", fontFamily: "'DM Sans', sans-serif",
+              textDecoration: "underline",
+            }}
+          >Start fresh instead</button>
+        </div>
+      )}
+
       <div style={{ display: "flex", flexDirection: "column", gap: 12, maxWidth: 380, margin: "0 auto" }}>
         {[
           { key: "full", label: "Full Intake", desc: "Thorough discovery — ~20 min", icon: "📋" },
@@ -341,7 +379,7 @@ function WelcomeSection({ onStart }) {
         ].map((opt) => (
           <button
             key={opt.key}
-            onClick={() => { setMode(opt.key); onStart(opt.key); }}
+            onClick={() => { setMode(opt.key); clearProgress(); onStart(opt.key); }}
             style={{
               display: "flex", alignItems: "center", gap: 14,
               padding: "16px 20px", borderRadius: 14,
@@ -817,6 +855,7 @@ function BriefView({ data }) {
         throw new Error(result.details || result.error || "Send failed");
       }
       setSubmitStatus("sent");
+      clearProgress();
     } catch (err) {
       setSubmitStatus("error");
       setSubmitError(err.message || "Something went wrong");
@@ -881,11 +920,32 @@ function BriefView({ data }) {
   );
 }
 
+const STORAGE_KEY = "grand-studio-intake";
+
+function loadSavedProgress() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (!raw) return null;
+    return JSON.parse(raw);
+  } catch { return null; }
+}
+
+function saveProgress(mode, currentSection, data) {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify({ mode, currentSection, data, savedAt: Date.now() }));
+  } catch { /* storage full or unavailable */ }
+}
+
+function clearProgress() {
+  try { localStorage.removeItem(STORAGE_KEY); } catch {}
+}
+
 /* ─── Main App ─── */
 export default function BrandIntakeApp() {
   const [mode, setMode] = useState(null);
   const [currentSection, setCurrentSection] = useState(0);
   const [data, setData] = useState({});
+  const [saveIndicator, setSaveIndicator] = useState(false);
   const contentRef = useRef(null);
 
   const activeSections = mode
@@ -895,14 +955,28 @@ export default function BrandIntakeApp() {
     : [SECTIONS[0]];
 
   const handleStart = (m) => { setMode(m); setCurrentSection(1); };
+  const handleResume = (saved) => {
+    setMode(saved.mode);
+    setData(saved.data || {});
+    setCurrentSection(saved.currentSection || 1);
+  };
   const handleChange = (section, val) => setData((prev) => ({ ...prev, [section]: val }));
+
+  // Auto-save whenever data, mode, or section changes
+  useEffect(() => {
+    if (!mode) return;
+    saveProgress(mode, currentSection, data);
+    setSaveIndicator(true);
+    const t = setTimeout(() => setSaveIndicator(false), 1500);
+    return () => clearTimeout(t);
+  }, [data, mode, currentSection]);
 
   useEffect(() => {
     if (contentRef.current) contentRef.current.scrollTo({ top: 0, behavior: "smooth" });
   }, [currentSection]);
 
   const sectionRenderers = {
-    welcome: <WelcomeSection onStart={handleStart} />,
+    welcome: <WelcomeSection onStart={handleStart} onResume={handleResume} />,
     fundamentals: <SectionFundamentals data={data} onChange={handleChange} />,
     backstory: <SectionBackstory data={data} onChange={handleChange} />,
     vision: <SectionVision data={data} onChange={handleChange} />,
@@ -933,9 +1007,15 @@ export default function BrandIntakeApp() {
             <Logo width={120} />
           </div>
           {mode && (
-            <span style={{ color: "#f0e6d380", fontSize: 12 }}>
-              {currentSection} of {activeSections.length - 1}
-            </span>
+            <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
+              <span style={{
+                color: "#2d8a4e", fontSize: 11, fontFamily: "'DM Sans', sans-serif",
+                opacity: saveIndicator ? 1 : 0, transition: "opacity 0.3s",
+              }}>✓ Saved</span>
+              <span style={{ color: "#f0e6d380", fontSize: 12 }}>
+                {currentSection} of {activeSections.length - 1}
+              </span>
+            </div>
           )}
         </div>
         {mode && (
