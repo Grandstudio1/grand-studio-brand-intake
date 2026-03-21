@@ -2,16 +2,28 @@ import { useState, useEffect, useRef } from "react";
 
 const SECTIONS = [
   { id: "welcome", title: "Welcome", icon: "✦" },
-  { id: "fundamentals", title: "Business Fundamentals", icon: "📌" },
+  { id: "fundamentals", title: "Brand Basics", icon: "📌" },
   { id: "backstory", title: "Client Backstory", icon: "📖" },
   { id: "vision", title: "Founder Vision", icon: "💡" },
   { id: "products", title: "Products & Value", icon: "🛍️" },
+  { id: "identity", title: "Brand Identity", icon: "✦" },
   { id: "audience", title: "Target Audience", icon: "👤" },
-  { id: "voice", title: "Brand Voice & Visuals", icon: "🎨" },
+  { id: "voice", title: "Voice & Tone", icon: "🎙️" },
+  { id: "visualStyle", title: "Visual Style", icon: "🎨" },
+  { id: "colors", title: "Color Palette", icon: "🎨" },
+  { id: "typo", title: "Typography", icon: "✏️" },
+  { id: "composition", title: "Composition & Layout", icon: "📐" },
+  { id: "signals", title: "Content Signals", icon: "📡" },
   { id: "state", title: "Current State", icon: "📊" },
   { id: "goals", title: "Goals", icon: "🎯" },
   { id: "content", title: "Content Preferences", icon: "🎬" },
+  { id: "assets", title: "Brand Assets", icon: "📦" },
   { id: "brief", title: "Your Brief", icon: "📋" },
+];
+
+const QUICK_SECTIONS = [
+  "welcome", "fundamentals", "backstory", "vision", "products",
+  "audience", "voice", "state", "goals", "content", "brief",
 ];
 
 const INDUSTRY_OPTIONS = [
@@ -46,6 +58,8 @@ const FREQUENCY_OPTIONS = ["3–5/week", "5–7/week", "7–10/week", "10–14/w
 const FOLLOWERS_OPTIONS = ["0–500", "500–2K", "2K–10K", "10K–50K", "50K–100K", "100K+", "Not sure"];
 const POST_FREQ_OPTIONS = ["Haven't started", "Sporadic", "1–2x/week", "3–5x/week", "Daily", "Multiple/day"];
 const WINS_OPTIONS = ["Yes — details below", "Maybe, not sure what worked", "Not yet", "N/A"];
+const LOGO_PLACEMENT_OPTIONS = ["Bottom-center", "Bottom-right", "Top-right", "Top-left", "Center", "None"];
+const TONE_LABELS = ["Warm / Friendly", "Professional / Expert", "Playful / Light", "Inspirational / Aspirational", "Calm / Reflective", "Bold / Confident"];
 
 function Logo({ width = 120 }) {
   return <img src="/logo.png" alt="Grand Studio" style={{ width, height: "auto", objectFit: "contain" }} />;
@@ -152,6 +166,196 @@ function ChipGroup({ options, selected, onToggle, multi, max }) {
   );
 }
 
+function SubHeading({ children }) {
+  return (
+    <div style={{
+      fontFamily: "'Playfair Display', serif", fontSize: 16, fontWeight: 600,
+      color: "#1a1a2e", marginTop: 20, marginBottom: 16,
+      paddingBottom: 8, borderBottom: "1px solid #e0ddd6",
+    }}>
+      {children}
+    </div>
+  );
+}
+
+function ColorEntry({ label, value, onChange }) {
+  const v = value || {};
+  const set = (k, val) => onChange({ ...v, [k]: val });
+  return (
+    <div style={{ marginBottom: 20, padding: "16px", borderRadius: 12, background: "#fafaf8", border: "1.5px solid #e0ddd6" }}>
+      <div style={{ fontFamily: "'DM Sans', sans-serif", fontWeight: 600, fontSize: 13, color: "#1a1a2e", marginBottom: 12 }}>{label}</div>
+      <div style={{ display: "grid", gridTemplateColumns: "100px 1fr", gap: 10, marginBottom: 10 }}>
+        <div>
+          <div style={{ fontSize: 11, color: "#888", marginBottom: 4, fontFamily: "'DM Sans', sans-serif" }}>Hex Code</div>
+          <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
+            <input
+              type="color"
+              value={v.hex || "#000000"}
+              onChange={(e) => set("hex", e.target.value)}
+              style={{ width: 32, height: 32, border: "1px solid #d0d0d8", borderRadius: 6, cursor: "pointer", padding: 2 }}
+            />
+            <input
+              type="text"
+              value={v.hex || ""}
+              onChange={(e) => set("hex", e.target.value)}
+              placeholder="#000000"
+              style={{
+                width: 80, padding: "8px 10px", borderRadius: 8, border: "1.5px solid #d0d0d8",
+                fontFamily: "'DM Mono', monospace", fontSize: 12, color: "#1a1a2e", background: "#fff",
+                outline: "none", boxSizing: "border-box",
+              }}
+            />
+          </div>
+        </div>
+        <div>
+          <div style={{ fontSize: 11, color: "#888", marginBottom: 4, fontFamily: "'DM Sans', sans-serif" }}>Color Name</div>
+          <input
+            type="text"
+            value={v.name || ""}
+            onChange={(e) => set("name", e.target.value)}
+            placeholder='e.g. "warm oatmeal cream"'
+            style={{
+              width: "100%", padding: "8px 10px", borderRadius: 8, border: "1.5px solid #d0d0d8",
+              fontFamily: "'DM Sans', sans-serif", fontSize: 13, color: "#1a1a2e", background: "#fff",
+              outline: "none", boxSizing: "border-box",
+            }}
+          />
+        </div>
+      </div>
+      <div>
+        <div style={{ fontSize: 11, color: "#888", marginBottom: 4, fontFamily: "'DM Sans', sans-serif" }}>Description for AI</div>
+        <input
+          type="text"
+          value={v.description || ""}
+          onChange={(e) => set("description", e.target.value)}
+          placeholder='e.g. "Use as the main page background for warmth"'
+          style={{
+            width: "100%", padding: "8px 10px", borderRadius: 8, border: "1.5px solid #d0d0d8",
+            fontFamily: "'DM Sans', sans-serif", fontSize: 13, color: "#1a1a2e", background: "#fff",
+            outline: "none", boxSizing: "border-box",
+          }}
+        />
+      </div>
+    </div>
+  );
+}
+
+function FontEntry({ label, value, onChange, optional }) {
+  const v = value || {};
+  const set = (k, val) => onChange({ ...v, [k]: val });
+  const fieldStyle = {
+    width: "100%", padding: "8px 10px", borderRadius: 8, border: "1.5px solid #d0d0d8",
+    fontFamily: "'DM Sans', sans-serif", fontSize: 13, color: "#1a1a2e", background: "#fff",
+    outline: "none", boxSizing: "border-box",
+  };
+  const labelStyle = { fontSize: 11, color: "#888", marginBottom: 4, fontFamily: "'DM Sans', sans-serif" };
+  return (
+    <div style={{ marginBottom: 20, padding: "16px", borderRadius: 12, background: "#fafaf8", border: "1.5px solid #e0ddd6" }}>
+      <div style={{ fontFamily: "'DM Sans', sans-serif", fontWeight: 600, fontSize: 13, color: "#1a1a2e", marginBottom: 12 }}>
+        {label} {optional && <span style={{ fontWeight: 400, color: "#aaa" }}>(optional)</span>}
+      </div>
+      <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 10, marginBottom: 10 }}>
+        <div>
+          <div style={labelStyle}>Font name / style</div>
+          <input type="text" value={v.fontName || ""} onChange={(e) => set("fontName", e.target.value)} placeholder='e.g. "Playfair Display, elegant serif"' style={fieldStyle} />
+        </div>
+        <div>
+          <div style={labelStyle}>Weight</div>
+          <input type="text" value={v.weight || ""} onChange={(e) => set("weight", e.target.value)} placeholder='e.g. "Regular — never bold"' style={fieldStyle} />
+        </div>
+      </div>
+      <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 10, marginBottom: 10 }}>
+        <div>
+          <div style={labelStyle}>Case</div>
+          <input type="text" value={v.case || ""} onChange={(e) => set("case", e.target.value)} placeholder='e.g. "Title case"' style={fieldStyle} />
+        </div>
+        <div>
+          <div style={labelStyle}>Fallback fonts</div>
+          <input type="text" value={v.fallback || ""} onChange={(e) => set("fallback", e.target.value)} placeholder='e.g. "Georgia, Times New Roman"' style={fieldStyle} />
+        </div>
+      </div>
+      <div>
+        <div style={labelStyle}>Description for AI</div>
+        <input type="text" value={v.description || ""} onChange={(e) => set("description", e.target.value)} placeholder='e.g. "Elegant serif with moderate contrast, used large for impact"' style={fieldStyle} />
+      </div>
+    </div>
+  );
+}
+
+function ToneMix({ value, onChange }) {
+  const v = value || {};
+  const total = TONE_LABELS.reduce((sum, t) => sum + (parseInt(v[t]) || 0), 0);
+  const inputStyle = {
+    width: 60, padding: "6px 8px", borderRadius: 8, border: "1.5px solid #d0d0d8",
+    fontFamily: "'DM Mono', monospace", fontSize: 13, color: "#1a1a2e", background: "#fff",
+    outline: "none", textAlign: "center",
+  };
+  return (
+    <div>
+      {TONE_LABELS.map((tone) => (
+        <div key={tone} style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 10 }}>
+          <span style={{ fontFamily: "'DM Sans', sans-serif", fontSize: 13, color: "#3a3a4a" }}>{tone}</span>
+          <div style={{ display: "flex", alignItems: "center", gap: 4 }}>
+            <input
+              type="number"
+              min="0"
+              max="100"
+              value={v[tone] || ""}
+              onChange={(e) => onChange({ ...v, [tone]: e.target.value })}
+              placeholder="0"
+              style={inputStyle}
+            />
+            <span style={{ fontSize: 13, color: "#888" }}>%</span>
+          </div>
+        </div>
+      ))}
+      <div style={{
+        marginTop: 8, padding: "8px 12px", borderRadius: 8,
+        background: total === 100 ? "#f0fdf4" : total > 100 ? "#fef2f2" : "#fafaf8",
+        border: `1px solid ${total === 100 ? "#bbf7d0" : total > 100 ? "#fecaca" : "#e0ddd6"}`,
+        fontFamily: "'DM Sans', sans-serif", fontSize: 12,
+        color: total === 100 ? "#166534" : total > 100 ? "#991b1b" : "#888",
+      }}>
+        Total: {total}% {total === 100 ? "✓" : total > 0 ? `(should equal 100%)` : ""}
+      </div>
+    </div>
+  );
+}
+
+function AssetChecklist({ value, onChange }) {
+  const items = [
+    { key: "logo", label: "Logo file (PNG or SVG, transparent background preferred)" },
+    { key: "fonts", label: "Font files for heading, body, and any other brand fonts (OTF, TTF, or WOFF)" },
+    { key: "photos", label: "Brand photos — 5-10 images that best represent your visual style" },
+    { key: "moodboard", label: "Moodboard — visual references, Pinterest boards, or inspiration images" },
+    { key: "guidelines", label: "Existing brand guidelines (PDF or document, if you have one)" },
+    { key: "productPhotos", label: "Product photos (if applicable)" },
+  ];
+  const v = value || {};
+  return (
+    <div>
+      {items.map((item) => (
+        <label
+          key={item.key}
+          style={{
+            display: "flex", alignItems: "flex-start", gap: 10, marginBottom: 14, cursor: "pointer",
+            padding: "12px 14px", borderRadius: 10, background: v[item.key] ? "#f0fdf4" : "#fafaf8",
+            border: `1.5px solid ${v[item.key] ? "#bbf7d0" : "#e0ddd6"}`, transition: "all 0.2s",
+          }}
+        >
+          <input
+            type="checkbox"
+            checked={!!v[item.key]}
+            onChange={(e) => onChange({ ...v, [item.key]: e.target.checked })}
+            style={{ marginTop: 2, accentColor: "#1a1a2e" }}
+          />
+          <span style={{ fontFamily: "'DM Sans', sans-serif", fontSize: 13, color: "#3a3a4a", lineHeight: 1.5 }}>{item.label}</span>
+        </label>
+      ))}
+    </div>
+  );
+}
+
 /* ─── Section Renderers ─── */
 
 function WelcomeSection({ onStart }) {
@@ -159,13 +363,16 @@ function WelcomeSection({ onStart }) {
   return (
     <div style={{ textAlign: "center", padding: "20px 0" }}>
       <div style={{ marginBottom: 16 }}><Logo width={220} /></div>
-      <p style={{ fontFamily: "'DM Sans', sans-serif", fontSize: 15, color: "#666", marginBottom: 32, maxWidth: 420, margin: "0 auto 32px" }}>
+      <p style={{ fontFamily: "'DM Sans', sans-serif", fontSize: 15, color: "#666", marginBottom: 8, maxWidth: 480, margin: "0 auto 8px" }}>
         Build your Brand Intelligence Brief — a strategic foundation for your content, ads, and growth.
+      </p>
+      <p style={{ fontFamily: "'DM Sans', sans-serif", fontSize: 13, color: "#999", marginBottom: 32, maxWidth: 480, margin: "0 auto 32px" }}>
+        The more detail you provide, the more accurately we can generate on-brand content for your campaign. Don't worry if you can't answer everything right away — we can fill in gaps together during onboarding.
       </p>
       <div style={{ display: "flex", flexDirection: "column", gap: 12, maxWidth: 380, margin: "0 auto" }}>
         {[
-          { key: "full", label: "Full Intake", desc: "Thorough discovery — ~15 min", icon: "📋" },
-          { key: "quick", label: "Quick Start", desc: "Essentials only — ~3 min", icon: "⚡" },
+          { key: "full", label: "Full Intake", desc: "Thorough discovery — ~20 min", icon: "📋" },
+          { key: "quick", label: "Quick Start", desc: "Essentials only — ~5 min", icon: "⚡" },
         ].map((opt) => (
           <button
             key={opt.key}
@@ -197,8 +404,10 @@ function SectionFundamentals({ data, onChange }) {
   const set = (k, v) => onChange("fundamentals", { ...d, [k]: v });
   return (
     <>
-      <Question label="Business name"><TextInput value={d.name || ""} onChange={(v) => set("name", v)} placeholder="e.g. Grand Studio" /></Question>
+      <Question label="Brand name" hint="As it should appear on all content"><TextInput value={d.name || ""} onChange={(v) => set("name", v)} placeholder="e.g. Grand Studio" /></Question>
+      <Question label="Tagline" hint="Do you have a tagline or slogan?"><TextInput value={d.tagline || ""} onChange={(v) => set("tagline", v)} placeholder='e.g. "Design that speaks." or leave blank' /></Question>
       <Question label="Website URL"><TextInput value={d.url || ""} onChange={(v) => set("url", v)} placeholder="https://... or none" /></Question>
+      <Question label="CTA style" hint="How does your brand typically ask people to take action?"><TextInput value={d.ctaStyle || ""} onChange={(v) => set("ctaStyle", v)} placeholder='e.g. "Gentle and inviting", "Direct and bold", "Conversational — like a friend recommending something"' multiline /></Question>
       <Question label="Industry"><ChipGroup options={INDUSTRY_OPTIONS} selected={d.industry} onToggle={(v) => set("industry", v)} /></Question>
       <Question label="Business stage"><ChipGroup options={STAGE_OPTIONS} selected={d.stage} onToggle={(v) => set("stage", v)} /></Question>
       <Question label="Business model" hint="Select all that apply"><ChipGroup options={MODEL_OPTIONS} selected={d.model} onToggle={(v) => set("model", v)} multi /></Question>
@@ -252,11 +461,33 @@ function SectionProducts({ data, onChange }) {
   );
 }
 
+function SectionIdentity({ data, onChange }) {
+  const d = data.identity || {};
+  const set = (k, v) => onChange("identity", { ...d, [k]: v });
+  return (
+    <>
+      <Question label="Brand essence" hint="In one sentence, what is the philosophical anchor of your brand? What does it stand for at the deepest level?">
+        <TextInput value={d.essence || ""} onChange={(v) => set("essence", v)} placeholder='e.g. "Made to outlast the moment." / "Where nature meets nurture." / "Quiet luxury, earned through craft."' />
+      </Question>
+      <Question label="Personality — three words" hint='If you had to describe your brand's personality in exactly three words, what would they be?'>
+        <TextInput value={d.threeWords || ""} onChange={(v) => set("threeWords", v)} placeholder='e.g. "Sparse. Earnest. Enduring." / "Warm. Playful. Grounded."' />
+      </Question>
+      <Question label="Personality metaphor" hint="If your brand were a person, who would they be? Describe their lifestyle, taste, habits, and how they carry themselves.">
+        <TextInput value={d.metaphor || ""} onChange={(v) => set("metaphor", v)} placeholder='e.g. "An architect who grows their own vegetables, dresses in natural linen, and has a library full of dog-eared books on landscape photography."' multiline />
+      </Question>
+    </>
+  );
+}
+
 function SectionAudience({ data, onChange }) {
   const d = data.audience || {};
   const set = (k, v) => onChange("audience", { ...d, [k]: v });
   return (
     <>
+      <SubHeading>Primary Audience</SubHeading>
+      <Question label="Describe your core customer or audience" hint="Include age range, values, lifestyle, what they're drawn to, how they make purchasing decisions, and where they spend time online.">
+        <TextInput value={d.primaryDesc || ""} onChange={(v) => set("primaryDesc", v)} placeholder="Our ideal customer is..." multiline />
+      </Question>
       <Question label="Primary age group"><ChipGroup options={AGE_OPTIONS} selected={d.age} onToggle={(v) => set("age", v)} /></Question>
       <Question label="Gender skew"><ChipGroup options={GENDER_OPTIONS} selected={d.gender} onToggle={(v) => set("gender", v)} /></Question>
       <Question label="Location"><ChipGroup options={LOCATION_OPTIONS} selected={d.location} onToggle={(v) => set("location", v)} /></Question>
@@ -266,6 +497,11 @@ function SectionAudience({ data, onChange }) {
       <Question label="Income level"><ChipGroup options={INCOME_OPTIONS} selected={d.income} onToggle={(v) => set("income", v)} /></Question>
       <Question label="What does your audience value?" hint="Pick up to 4"><ChipGroup options={VALUES_OPTIONS} selected={d.values} onToggle={(v) => set("values", v)} multi max={4} /></Question>
       <Question label="Where do they hang out online?" hint="Select all"><ChipGroup options={PLATFORM_OPTIONS} selected={d.platforms} onToggle={(v) => set("platforms", v)} multi /></Question>
+
+      <SubHeading>Secondary / Aspirational Audience</SubHeading>
+      <Question label="Is there an aspirational or secondary audience you'd like to reach?" hint="Who are they, what do they follow, and what are they looking for in a brand?">
+        <TextInput value={d.secondaryDesc || ""} onChange={(v) => set("secondaryDesc", v)} placeholder="Describe your secondary audience..." multiline />
+      </Question>
     </>
   );
 }
@@ -275,14 +511,136 @@ function SectionVoice({ data, onChange }) {
   const set = (k, v) => onChange("voice", { ...d, [k]: v });
   return (
     <>
+      <Question label="Voice description" hint="How does your brand sound when it speaks? Describe the overall voice as if you were briefing a copywriter.">
+        <TextInput value={d.voiceDesc || ""} onChange={(v) => set("voiceDesc", v)} placeholder='e.g. "Warm and knowledgeable, like a trusted friend who happens to be an expert." / "Minimal and confident — says more with less."' multiline />
+      </Question>
       <Question label="Brand personality" hint="Pick up to 3"><ChipGroup options={PERSONALITY_OPTIONS} selected={d.personality} onToggle={(v) => set("personality", v)} multi max={3} /></Question>
       <Question label="Communication style"><ChipGroup options={STYLE_OPTIONS} selected={d.commStyle} onToggle={(v) => set("commStyle", v)} /></Question>
-      <Question label="Brand guidelines status"><ChipGroup options={["Uploading now", "Will share later", "Need help creating", "General idea only"]} selected={d.guidelines} onToggle={(v) => set("guidelines", v)} /></Question>
+
+      <SubHeading>Tone Mix</SubHeading>
+      <Question label="Assign rough percentages to the tones below" hint="Should add up to 100%. Feel free to leave blank if unsure.">
+        <ToneMix value={d.toneMix} onChange={(v) => set("toneMix", v)} />
+      </Question>
+    </>
+  );
+}
+
+function SectionVisualStyle({ data, onChange }) {
+  const d = data.visualStyle || {};
+  const set = (k, v) => onChange("visualStyle", { ...d, [k]: v });
+  return (
+    <>
+      <Question label="Overall visual style" hint="Describe how your brand should look visually. Think about mood, aesthetic, and feeling.">
+        <TextInput value={d.overallStyle || ""} onChange={(v) => set("overallStyle", v)} placeholder='e.g. "Soft, natural, editorial — like a lifestyle magazine spread." / "Clean, modern, high-contrast with bold graphic elements."' multiline />
+      </Question>
       <Question label="Visual aesthetic" hint="Pick up to 2"><ChipGroup options={AESTHETIC_OPTIONS} selected={d.aesthetic} onToggle={(v) => set("aesthetic", v)} multi max={2} /></Question>
+      <Question label="Photography defaults" hint="Describe lighting preference, camera feel, overall mood, and anything to avoid.">
+        <TextInput value={d.photography || ""} onChange={(v) => set("photography", v)} placeholder='e.g. "Soft natural light, golden hour preferred. 50mm lens feel, shallow depth of field. Warm, authentic, intentional mood. Avoid flash photography."' multiline />
+      </Question>
+      <Question label="Brand guidelines status"><ChipGroup options={["Uploading now", "Will share later", "Need help creating", "General idea only"]} selected={d.guidelines} onToggle={(v) => set("guidelines", v)} /></Question>
       <Question label="Logo status"><ChipGroup options={STATUS_OPTIONS} selected={d.logo} onToggle={(v) => set("logo", v)} /></Question>
-      <Question label="Typography"><ChipGroup options={STATUS_OPTIONS} selected={d.fonts} onToggle={(v) => set("fonts", v)} /></Question>
-      <Question label="Brand colors"><ChipGroup options={STATUS_OPTIONS} selected={d.colors} onToggle={(v) => set("colors", v)} /></Question>
       <Question label="Mood board"><ChipGroup options={STATUS_OPTIONS} selected={d.moodboard} onToggle={(v) => set("moodboard", v)} /></Question>
+    </>
+  );
+}
+
+function SectionColors({ data, onChange }) {
+  const d = data.colors || {};
+  const set = (k, v) => onChange("colors", { ...d, [k]: v });
+  return (
+    <>
+      <p style={{ fontFamily: "'DM Sans', sans-serif", fontSize: 13, color: "#888", marginBottom: 24 }}>
+        For each color, provide the hex code, a descriptive name, and how it should be used. Fill in as many or as few as apply.
+      </p>
+
+      <SubHeading>Background Colors</SubHeading>
+      <ColorEntry label="Primary background" value={d.bgPrimary} onChange={(v) => set("bgPrimary", v)} />
+      <ColorEntry label="Secondary background" value={d.bgSecondary} onChange={(v) => set("bgSecondary", v)} />
+      <ColorEntry label="Dark background" value={d.bgDark} onChange={(v) => set("bgDark", v)} />
+
+      <SubHeading>Text Colors</SubHeading>
+      <ColorEntry label="Primary text" value={d.textPrimary} onChange={(v) => set("textPrimary", v)} />
+      <ColorEntry label="Secondary text" value={d.textSecondary} onChange={(v) => set("textSecondary", v)} />
+      <ColorEntry label="Light text" value={d.textLight} onChange={(v) => set("textLight", v)} />
+
+      <SubHeading>Accent Colors</SubHeading>
+      <ColorEntry label="Primary accent" value={d.accentPrimary} onChange={(v) => set("accentPrimary", v)} />
+      <ColorEntry label="Secondary accent" value={d.accentSecondary} onChange={(v) => set("accentSecondary", v)} />
+
+      <Question label="Color usage rules" hint="Are there any rules about how colors should (or should not) be used together?">
+        <TextInput value={d.colorRules || ""} onChange={(v) => set("colorRules", v)} placeholder='e.g. "Accent color appears at most once per composition. Never use pure white — always use the warm off-white."' multiline />
+      </Question>
+    </>
+  );
+}
+
+function SectionTypography({ data, onChange }) {
+  const d = data.typo || {};
+  const set = (k, v) => onChange("typo", { ...d, [k]: v });
+  return (
+    <>
+      <p style={{ fontFamily: "'DM Sans', sans-serif", fontSize: 13, color: "#888", marginBottom: 24 }}>
+        For each typographic role, describe the font and how it should be used. If you have font files, we'll upload them separately during onboarding.
+      </p>
+      <FontEntry label="Heading Font" value={d.heading} onChange={(v) => set("heading", v)} />
+      <FontEntry label="Body Font" value={d.body} onChange={(v) => set("body", v)} />
+      <FontEntry label="Quote / Pull-quote Font" value={d.quote} onChange={(v) => set("quote", v)} optional />
+      <FontEntry label="Label / Caption Font" value={d.label} onChange={(v) => set("label", v)} optional />
+
+      <Question label="Typography rules" hint="Are there any rules about how type should be used across your content?">
+        <TextInput value={d.typoRules || ""} onChange={(v) => set("typoRules", v)} placeholder='e.g. "Heading font is never bold — hierarchy through size only. Body text is always left-aligned, never centered."' multiline />
+      </Question>
+    </>
+  );
+}
+
+function SectionComposition({ data, onChange }) {
+  const d = data.composition || {};
+  const set = (k, v) => onChange("composition", { ...d, [k]: v });
+  return (
+    <>
+      <Question label="Logo placement" hint="Where should your logo typically appear on social content?">
+        <ChipGroup options={LOGO_PLACEMENT_OPTIONS} selected={d.logoPlacement} onToggle={(v) => set("logoPlacement", v)} />
+      </Question>
+      <Question label="Logo size" hint="Approximate logo height in pixels (for a 1080px-wide image). Leave blank if unsure.">
+        <TextInput value={d.logoSize || ""} onChange={(v) => set("logoSize", v)} placeholder="e.g. 40" />
+      </Question>
+      <Question label="White space preference" hint="How much breathing room should your content have?">
+        <TextInput value={d.whiteSpace || ""} onChange={(v) => set("whiteSpace", v)} placeholder='e.g. "30-40% — generous white space, never crowded"' />
+      </Question>
+      <Question label="Photography zone" hint="What percentage of the image should be dedicated to photography vs. design elements?">
+        <TextInput value={d.photoZone || ""} onChange={(v) => set("photoZone", v)} placeholder='e.g. "70-80% photography, rest is layout/text space"' />
+      </Question>
+      <Question label="Preferred lighting" hint="Describe your ideal lighting for generated imagery.">
+        <TextInput value={d.lighting || ""} onChange={(v) => set("lighting", v)} placeholder='e.g. "Soft directional light from upper-left, warm golden tones, gentle shadows"' />
+      </Question>
+      <Question label="Safe zone" hint="Pixels to keep clear of important content at the edges (for platform UI overlaps). Leave blank if unsure.">
+        <TextInput value={d.safeZone || ""} onChange={(v) => set("safeZone", v)} placeholder="e.g. 60" />
+      </Question>
+      <Question label="Maximum text elements" hint="How many text elements should appear in a single image at most?">
+        <TextInput value={d.maxTextElements || ""} onChange={(v) => set("maxTextElements", v)} placeholder='e.g. "2-3 maximum — keep it clean"' />
+      </Question>
+      <Question label="Composition avoids" hint="List anything that should never appear in your visual compositions.">
+        <TextInput value={d.avoids || ""} onChange={(v) => set("avoids", v)} placeholder='e.g. "cluttered layouts, harsh drop shadows, neon colors, stock photo aesthetics"' multiline />
+      </Question>
+      <Question label="Transition style" hint="For carousels/reels — how should visual transitions between slides feel?">
+        <TextInput value={d.transitionStyle || ""} onChange={(v) => set("transitionStyle", v)} placeholder='e.g. "Gentle fade with consistent color palette" / "Hard cut, each slide self-contained"' />
+      </Question>
+    </>
+  );
+}
+
+function SectionSignals({ data, onChange }) {
+  const d = data.signals || {};
+  const set = (k, v) => onChange("signals", { ...d, [k]: v });
+  return (
+    <>
+      <Question label="Positive signals" hint="List visual qualities and keywords that your brand content should always aim for. These steer the AI toward your brand's look.">
+        <TextInput value={d.positive || ""} onChange={(v) => set("positive", v)} placeholder='e.g. "warm earthy tones, editorial quality, natural textures, golden hour light, handcrafted feel, intimate close-ups"' multiline />
+      </Question>
+      <Question label="Negative prompts (avoids)" hint="List visual qualities and elements that should never appear in your content. These tell the AI what to steer away from.">
+        <TextInput value={d.negative || ""} onChange={(v) => set("negative", v)} placeholder='e.g. "dark moody backgrounds, neon colors, harsh studio flash, corporate stock photo look, busy patterns"' multiline />
+      </Question>
     </>
   );
 }
@@ -337,30 +695,53 @@ function SectionContent({ data, onChange }) {
   );
 }
 
+function SectionAssets({ data, onChange }) {
+  const d = data.assets || {};
+  const set = (k, v) => onChange("assets", { ...d, [k]: v });
+  return (
+    <>
+      <p style={{ fontFamily: "'DM Sans', sans-serif", fontSize: 13, color: "#888", marginBottom: 24 }}>
+        During onboarding, please have the following ready to upload. Check off what you have available:
+      </p>
+      <AssetChecklist value={d.checklist} onChange={(v) => set("checklist", v)} />
+    </>
+  );
+}
+
 /* ─── Brief Generator ─── */
 function arr(v) { return Array.isArray(v) ? v.join(", ") : v || "—"; }
+function colorStr(c) { if (!c || (!c.hex && !c.name)) return "—"; return [c.hex, c.name, c.description].filter(Boolean).join(" — "); }
+function fontStr(f) { if (!f || !f.fontName) return "—"; return [f.fontName, f.weight && `(${f.weight})`, f.case, f.description].filter(Boolean).join(" — "); }
+function toneStr(mix) { if (!mix) return "—"; return TONE_LABELS.map((t) => mix[t] ? `${t}: ${mix[t]}%` : null).filter(Boolean).join(", ") || "—"; }
 
 function generateBrief(data) {
   const f = data.fundamentals || {};
   const b = data.backstory || {};
   const v = data.vision || {};
   const p = data.products || {};
+  const id = data.identity || {};
   const a = data.audience || {};
   const vo = data.voice || {};
+  const vs = data.visualStyle || {};
+  const col = data.colors || {};
+  const tp = data.typo || {};
+  const comp = data.composition || {};
+  const sig = data.signals || {};
   const s = data.state || {};
   const g = data.goals || {};
   const c = data.content || {};
+  const as = data.assets || {};
   return `═══════════════════════════════════════
   BRAND INTELLIGENCE BRIEF: ${(f.name || "BRAND").toUpperCase()}
 ═══════════════════════════════════════
 
-📌 BRAND OVERVIEW
+📌 BRAND BASICS
+   Brand Name: ${f.name || "—"}
+   Tagline: ${f.tagline || "—"}
+   CTA Style: ${f.ctaStyle || "—"}
    Industry: ${f.industry || "—"}
    Stage: ${f.stage || "—"}
    Model: ${arr(f.model)}
-   Price Tier: ${p.priceTier || "—"}
-   Differentiators: ${arr(p.differentiators)}
-   Pain Point: ${p.pain || "—"}
    Standout: ${f.description || "—"}
 
 📞 CONTACT
@@ -379,26 +760,71 @@ function generateBrief(data) {
    Core: ${p.offering || "—"}
    Pricing: ${p.pricing || "—"}
    Flagship: ${p.flagship || "—"}
+   Price Tier: ${p.priceTier || "—"}
+   Differentiators: ${arr(p.differentiators)}
+   Pain Point: ${p.pain || "—"}
+
+✦ BRAND IDENTITY
+   Brand Essence: ${id.essence || "—"}
+   Personality (3 words): ${id.threeWords || "—"}
+   Personality Metaphor: ${id.metaphor || "—"}
 
 👤 TARGET AUDIENCE
+   Primary Audience: ${a.primaryDesc || "—"}
    Age: ${a.age || "—"}
    Gender: ${a.gender || "—"}
    Location: ${a.location || "—"}${a.location === "Other" && a.locationOther ? " — " + a.locationOther : ""}
    Income: ${a.income || "—"}
    Values: ${arr(a.values)}
    Platforms: ${arr(a.platforms)}
+   Secondary Audience: ${a.secondaryDesc || "—"}
 
-🎨 BRAND VOICE
+🎙️ VOICE & TONE
+   Voice Description: ${vo.voiceDesc || "—"}
    Personality: ${arr(vo.personality)}
-   Style: ${vo.commStyle || "—"}
-   Aesthetic: ${arr(vo.aesthetic)}
-   Guidelines: ${vo.guidelines || "—"}
+   Communication Style: ${vo.commStyle || "—"}
+   Tone Mix: ${toneStr(vo.toneMix)}
 
-🖼️ VISUAL IDENTITY
-   Logo: ${vo.logo || "—"}
-   Typography: ${vo.fonts || "—"}
-   Colors: ${vo.colors || "—"}
-   Mood Board: ${vo.moodboard || "—"}
+🎨 VISUAL STYLE
+   Overall Style: ${vs.overallStyle || "—"}
+   Aesthetic: ${arr(vs.aesthetic)}
+   Photography: ${vs.photography || "—"}
+   Guidelines: ${vs.guidelines || "—"}
+   Logo: ${vs.logo || "—"}
+   Mood Board: ${vs.moodboard || "—"}
+
+🎨 COLOR PALETTE
+   Background — Primary: ${colorStr(col.bgPrimary)}
+   Background — Secondary: ${colorStr(col.bgSecondary)}
+   Background — Dark: ${colorStr(col.bgDark)}
+   Text — Primary: ${colorStr(col.textPrimary)}
+   Text — Secondary: ${colorStr(col.textSecondary)}
+   Text — Light: ${colorStr(col.textLight)}
+   Accent — Primary: ${colorStr(col.accentPrimary)}
+   Accent — Secondary: ${colorStr(col.accentSecondary)}
+   Color Rules: ${col.colorRules || "—"}
+
+✏️ TYPOGRAPHY
+   Heading: ${fontStr(tp.heading)}
+   Body: ${fontStr(tp.body)}
+   Quote: ${fontStr(tp.quote)}
+   Label: ${fontStr(tp.label)}
+   Typography Rules: ${tp.typoRules || "—"}
+
+📐 COMPOSITION & LAYOUT
+   Logo Placement: ${comp.logoPlacement || "—"}
+   Logo Size: ${comp.logoSize || "—"}
+   White Space: ${comp.whiteSpace || "—"}
+   Photography Zone: ${comp.photoZone || "—"}
+   Preferred Lighting: ${comp.lighting || "—"}
+   Safe Zone: ${comp.safeZone || "—"}
+   Max Text Elements: ${comp.maxTextElements || "—"}
+   Composition Avoids: ${comp.avoids || "—"}
+   Transition Style: ${comp.transitionStyle || "—"}
+
+📡 CONTENT SIGNALS
+   Positive Signals: ${sig.positive || "—"}
+   Negative Prompts: ${sig.negative || "—"}
 
 📊 CURRENT STATE
    Active Platforms: ${arr(s.activePlatforms)}
@@ -423,11 +849,14 @@ function generateBrief(data) {
    Posts/Week: ${c.postsPerWeek || "—"}
    Admired Brands: ${c.admired || "—"}
 
+📦 BRAND ASSETS STATUS
+   ${Object.entries(as.checklist || {}).filter(([,v]) => v).map(([k]) => `✓ ${k}`).join("\n   ") || "No assets checked"}
+
 ═══════════════════════════════════════`;
 }
 
 function BriefView({ data }) {
-  const [submitStatus, setSubmitStatus] = useState("idle"); // idle | sending | sent | error
+  const [submitStatus, setSubmitStatus] = useState("idle");
   const [submitError, setSubmitError] = useState("");
   const brief = generateBrief(data);
   const brandName = data.fundamentals?.name || "New Client";
@@ -518,14 +947,14 @@ function BriefView({ data }) {
 
 /* ─── Main App ─── */
 export default function BrandIntakeApp() {
-  const [mode, setMode] = useState(null); // "full" | "quick"
+  const [mode, setMode] = useState(null);
   const [currentSection, setCurrentSection] = useState(0);
   const [data, setData] = useState({});
   const contentRef = useRef(null);
 
   const activeSections = mode
     ? (mode === "quick"
-      ? SECTIONS.filter((s) => ["welcome","fundamentals","backstory","vision","products","audience","voice","state","goals","content","brief"].includes(s.id))
+      ? SECTIONS.filter((s) => QUICK_SECTIONS.includes(s.id))
       : SECTIONS)
     : [SECTIONS[0]];
 
@@ -542,11 +971,18 @@ export default function BrandIntakeApp() {
     backstory: <SectionBackstory data={data} onChange={handleChange} />,
     vision: <SectionVision data={data} onChange={handleChange} />,
     products: <SectionProducts data={data} onChange={handleChange} />,
+    identity: <SectionIdentity data={data} onChange={handleChange} />,
     audience: <SectionAudience data={data} onChange={handleChange} />,
     voice: <SectionVoice data={data} onChange={handleChange} />,
+    visualStyle: <SectionVisualStyle data={data} onChange={handleChange} />,
+    colors: <SectionColors data={data} onChange={handleChange} />,
+    typo: <SectionTypography data={data} onChange={handleChange} />,
+    composition: <SectionComposition data={data} onChange={handleChange} />,
+    signals: <SectionSignals data={data} onChange={handleChange} />,
     state: <SectionState data={data} onChange={handleChange} />,
     goals: <SectionGoals data={data} onChange={handleChange} />,
     content: <SectionContent data={data} onChange={handleChange} />,
+    assets: <SectionAssets data={data} onChange={handleChange} />,
     brief: <BriefView data={data} />,
   };
 
