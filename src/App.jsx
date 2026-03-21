@@ -17,7 +17,6 @@ const SECTIONS = [
   { id: "state", title: "Current State", icon: "📊" },
   { id: "goals", title: "Goals", icon: "🎯" },
   { id: "content", title: "Content Preferences", icon: "🎬" },
-  { id: "assets", title: "Brand Assets", icon: "📦" },
   { id: "brief", title: "Your Brief", icon: "📋" },
 ];
 
@@ -318,40 +317,6 @@ function ToneMix({ value, onChange }) {
       }}>
         Total: {total}% {total === 100 ? "✓" : total > 0 ? `(should equal 100%)` : ""}
       </div>
-    </div>
-  );
-}
-
-function AssetChecklist({ value, onChange }) {
-  const items = [
-    { key: "logo", label: "Logo file (PNG or SVG, transparent background preferred)" },
-    { key: "fonts", label: "Font files for heading, body, and any other brand fonts (OTF, TTF, or WOFF)" },
-    { key: "photos", label: "Brand photos — 5-10 images that best represent your visual style" },
-    { key: "moodboard", label: "Moodboard — visual references, Pinterest boards, or inspiration images" },
-    { key: "guidelines", label: "Existing brand guidelines (PDF or document, if you have one)" },
-    { key: "productPhotos", label: "Product photos (if applicable)" },
-  ];
-  const v = value || {};
-  return (
-    <div>
-      {items.map((item) => (
-        <label
-          key={item.key}
-          style={{
-            display: "flex", alignItems: "flex-start", gap: 10, marginBottom: 14, cursor: "pointer",
-            padding: "12px 14px", borderRadius: 10, background: v[item.key] ? "#f0fdf4" : "#fafaf8",
-            border: `1.5px solid ${v[item.key] ? "#bbf7d0" : "#e0ddd6"}`, transition: "all 0.2s",
-          }}
-        >
-          <input
-            type="checkbox"
-            checked={!!v[item.key]}
-            onChange={(e) => onChange({ ...v, [item.key]: e.target.checked })}
-            style={{ marginTop: 2, accentColor: "#1a1a2e" }}
-          />
-          <span style={{ fontFamily: "'DM Sans', sans-serif", fontSize: 13, color: "#3a3a4a", lineHeight: 1.5 }}>{item.label}</span>
-        </label>
-      ))}
     </div>
   );
 }
@@ -698,18 +663,7 @@ function SectionContent({ data, onChange }) {
   );
 }
 
-function SectionAssets({ data, onChange }) {
-  const d = data.assets || {};
-  const set = (k, v) => onChange("assets", { ...d, [k]: v });
-  return (
-    <>
-      <p style={{ fontFamily: "'DM Sans', sans-serif", fontSize: 13, color: "#888", marginBottom: 24 }}>
-        During onboarding, please have the following ready to upload. Check off what you have available:
-      </p>
-      <AssetChecklist value={d.checklist} onChange={(v) => set("checklist", v)} />
-    </>
-  );
-}
+
 
 /* ─── Brief Generator ─── */
 function arr(v) { return Array.isArray(v) ? v.join(", ") : v || "—"; }
@@ -733,7 +687,7 @@ function generateBrief(data) {
   const s = data.state || {};
   const g = data.goals || {};
   const c = data.content || {};
-  const as = data.assets || {};
+
   return `═══════════════════════════════════════
   BRAND INTELLIGENCE BRIEF: ${(f.name || "BRAND").toUpperCase()}
 ═══════════════════════════════════════
@@ -851,9 +805,6 @@ function generateBrief(data) {
    Upcoming: ${arr(c.upcoming)}
    Posts/Week: ${c.postsPerWeek || "—"}
    Admired Brands: ${c.admired || "—"}
-
-📦 BRAND ASSETS STATUS
-   ${Object.entries(as.checklist || {}).filter(([,v]) => v).map(([k]) => `✓ ${k}`).join("\n   ") || "No assets checked"}
 
 ═══════════════════════════════════════`;
 }
@@ -985,7 +936,6 @@ export default function BrandIntakeApp() {
     state: <SectionState data={data} onChange={handleChange} />,
     goals: <SectionGoals data={data} onChange={handleChange} />,
     content: <SectionContent data={data} onChange={handleChange} />,
-    assets: <SectionAssets data={data} onChange={handleChange} />,
     brief: <BriefView data={data} />,
   };
 
