@@ -829,7 +829,7 @@ function generateBrief(data) {
 ═══════════════════════════════════════`;
 }
 
-function BriefView({ data }) {
+function BriefView({ data, mode }) {
   const [submitStatus, setSubmitStatus] = useState("idle");
   const [submitError, setSubmitError] = useState("");
   const brief = generateBrief(data);
@@ -839,19 +839,27 @@ function BriefView({ data }) {
     setSubmitStatus("sending");
     setSubmitError("");
     try {
-      const res = await fetch("/api/send-brief", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ brief, brandName }),
-      });
-      const text = await res.text();
+      // Send email brief and forward structured data to portal in parallel
+      const [emailRes] = await Promise.all([
+        fetch("/api/send-brief", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ brief, brandName }),
+        }),
+        fetch("/api/submit-to-portal", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ data, mode }),
+        }).catch((err) => console.error("Portal sync failed (non-blocking):", err)),
+      ]);
+      const text = await emailRes.text();
       let result;
       try {
         result = JSON.parse(text);
       } catch {
         throw new Error(text || "Server returned an invalid response");
       }
-      if (!res.ok) {
+      if (!emailRes.ok) {
         throw new Error(result.details || result.error || "Send failed");
       }
       setSubmitStatus("sent");
@@ -992,7 +1000,7 @@ export default function BrandIntakeApp() {
     state: <SectionState data={data} onChange={handleChange} />,
     goals: <SectionGoals data={data} onChange={handleChange} />,
     content: <SectionContent data={data} onChange={handleChange} />,
-    brief: <BriefView data={data} />,
+    brief: <BriefView data={data} mode={mode} />,
   };
 
   const sec = activeSections[currentSection] || activeSections[0];
