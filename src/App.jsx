@@ -437,9 +437,6 @@ function SectionIdentity({ data, onChange }) {
       <Question label="Brand essence" hint="In one sentence, what is the philosophical anchor of your brand? What does it stand for at the deepest level?">
         <TextInput value={d.essence || ""} onChange={(v) => set("essence", v)} placeholder='e.g. "Made to outlast the moment." / "Where nature meets nurture." / "Quiet luxury, earned through craft."' />
       </Question>
-      <Question label="Personality — three words" hint="If you had to describe your brand's personality in exactly three words, what would they be?">
-        <TextInput value={d.threeWords || ""} onChange={(v) => set("threeWords", v)} placeholder='e.g. "Sparse. Earnest. Enduring." / "Warm. Playful. Grounded."' />
-      </Question>
       <Question label="Personality metaphor" hint="If your brand were a person, who would they be? Describe their lifestyle, taste, habits, and how they carry themselves.">
         <TextInput value={d.metaphor || ""} onChange={(v) => set("metaphor", v)} placeholder='e.g. "An architect who grows their own vegetables, dresses in natural linen, and has a library full of dog-eared books on landscape photography."' multiline />
       </Question>
@@ -579,17 +576,11 @@ function SectionComposition({ data, onChange }) {
       <Question label="Photography zone" hint="What percentage of the image should be dedicated to photography vs. design elements?">
         <TextInput value={d.photoZone || ""} onChange={(v) => set("photoZone", v)} placeholder='e.g. "70-80% photography, rest is layout/text space"' />
       </Question>
-      <Question label="Preferred lighting" hint="Describe your ideal lighting for generated imagery.">
-        <TextInput value={d.lighting || ""} onChange={(v) => set("lighting", v)} placeholder='e.g. "Soft directional light from upper-left, warm golden tones, gentle shadows"' />
-      </Question>
       <Question label="Safe zone" hint="Pixels to keep clear of important content at the edges (for platform UI overlaps). Leave blank if unsure.">
         <TextInput value={d.safeZone || ""} onChange={(v) => set("safeZone", v)} placeholder="e.g. 60" />
       </Question>
       <Question label="Maximum text elements" hint="How many text elements should appear in a single image at most?">
         <TextInput value={d.maxTextElements || ""} onChange={(v) => set("maxTextElements", v)} placeholder='e.g. "2-3 maximum — keep it clean"' />
-      </Question>
-      <Question label="Composition avoids" hint="List anything that should never appear in your visual compositions.">
-        <TextInput value={d.avoids || ""} onChange={(v) => set("avoids", v)} placeholder='e.g. "cluttered layouts, harsh drop shadows, neon colors, stock photo aesthetics"' multiline />
       </Question>
       <Question label="Transition style" hint="For carousels/reels — how should visual transitions between slides feel?">
         <TextInput value={d.transitionStyle || ""} onChange={(v) => set("transitionStyle", v)} placeholder='e.g. "Gentle fade with consistent color palette" / "Hard cut, each slide self-contained"' />
@@ -606,9 +597,6 @@ function SectionSignals({ data, onChange }) {
       <Question label="Positive signals" hint="List visual qualities and keywords that your brand content should always aim for. These steer the AI toward your brand's look.">
         <TextInput value={d.positive || ""} onChange={(v) => set("positive", v)} placeholder='e.g. "warm earthy tones, editorial quality, natural textures, golden hour light, handcrafted feel, intimate close-ups"' multiline />
       </Question>
-      <Question label="Negative prompts (avoids)" hint="List visual qualities and elements that should never appear in your content. These tell the AI what to steer away from.">
-        <TextInput value={d.negative || ""} onChange={(v) => set("negative", v)} placeholder='e.g. "dark moody backgrounds, neon colors, harsh studio flash, corporate stock photo look, busy patterns"' multiline />
-      </Question>
     </>
   );
 }
@@ -618,7 +606,6 @@ function SectionState({ data, onChange }) {
   const set = (k, v) => onChange("state", { ...d, [k]: v });
   return (
     <>
-      <Question label="Active platforms" hint="Select all"><ChipGroup options={PLATFORM_OPTIONS.slice(0, -1)} selected={d.activePlatforms} onToggle={(v) => set("activePlatforms", v)} multi /></Question>
       <Question label="Social media profile URLs"><TextInput value={d.socialLinks || ""} onChange={(v) => set("socialLinks", v)} placeholder="Paste your profile links..." multiline /></Question>
       <Question label="Approximate total followers"><ChipGroup options={FOLLOWERS_OPTIONS} selected={d.followers} onToggle={(v) => set("followers", v)} /></Question>
       <Question label="Current posting frequency"><ChipGroup options={POST_FREQ_OPTIONS} selected={d.frequency} onToggle={(v) => set("frequency", v)} /></Question>
@@ -723,7 +710,6 @@ function generateBrief(data) {
 
 ✦ BRAND IDENTITY
    Brand Essence: ${id.essence || "—"}
-   Personality (3 words): ${id.threeWords || "—"}
    Personality Metaphor: ${id.metaphor || "—"}
 
 👤 TARGET AUDIENCE
@@ -773,18 +759,14 @@ function generateBrief(data) {
    Logo Size: ${comp.logoSize || "—"}
    White Space: ${comp.whiteSpace || "—"}
    Photography Zone: ${comp.photoZone || "—"}
-   Preferred Lighting: ${comp.lighting || "—"}
    Safe Zone: ${comp.safeZone || "—"}
    Max Text Elements: ${comp.maxTextElements || "—"}
-   Composition Avoids: ${comp.avoids || "—"}
    Transition Style: ${comp.transitionStyle || "—"}
 
 📡 CONTENT SIGNALS
    Positive Signals: ${sig.positive || "—"}
-   Negative Prompts: ${sig.negative || "—"}
 
 📊 CURRENT STATE
-   Active Platforms: ${arr(s.activePlatforms)}
    Social Links: ${s.socialLinks || "—"}
    Followers: ${s.followers || "—"}
    Posting Frequency: ${s.frequency || "—"}
