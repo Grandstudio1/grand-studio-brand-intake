@@ -1,11 +1,9 @@
+import https from "https";
+
 /**
  * POST /api/submit-to-portal
  * Maps intake form data to brand_intakes columns and forwards to the
  * Grand Studio Portal webhook at /api/intakes/webhook.
- *
- * Env vars required on the intake app's Vercel project:
- *   PORTAL_WEBHOOK_URL    — e.g. https://grand-studio-portal.vercel.app/api/intakes/webhook
- *   PORTAL_WEBHOOK_SECRET — shared secret (same as INTAKE_WEBHOOK_SECRET on the portal)
  */
 export default async function handler(req, res) {
   if (req.method !== "POST") {
@@ -35,8 +33,7 @@ export default async function handler(req, res) {
   const g = data.goals || {};
   const c = data.content || {};
 
-  // Map the intake app's data shape to brand_intakes table columns
-  const payload = {
+  const payload = JSON.stringify({
     mode: mode || null,
     status: "submitted",
     business_name: f.name || null,
@@ -87,28 +84,50 @@ export default async function handler(req, res) {
     upcoming_events: c.upcoming || null,
     posts_per_week: c.postsPerWeek || null,
     admired_brands: c.admired || null,
-  };
+  });
 
   try {
-    const headers = { "Content-Type": "application/json" };
+    const url = new URL(webhookUrl);
+    const headers = {
+      "Content-Type": "application/json",
+      "Content-Length": Buffer.byteLength(payload),
+    };
     if (secret) headers["Authorization"] = `Bearer ${secret}`;
 
-    const response = await fetch(webhookUrl, {
-      method: "POST",
-      headers,
-      body: JSON.stringify(payload),
+    const result = await new Promise((resolve, reject) => {
+      const request = https.request(
+        {
+          hostname: url.hostname,
+          port: 443,
+          path: url.pathname,
+          method: "POST",
+          headers,
+        },
+        (response) => {
+          let body = "";
+          response.on("data", (chunk) => { body += chunk; });
+          response.on("end", () => {
+            try {
+              resolve({ status: response.statusCode, data: JSON.parse(body) });
+            } catch {
+              resolve({ status: response.statusCode, data: { raw: body } });
+            }
+          });
+        }
+      );
+      request.on("error", reject);
+      request.write(payload);
+      request.end();
     });
 
-    const result = await response.json();
-
-    if (!response.ok) {
-      return res.status(response.status).json({
+    if (result.status >= 400) {
+      return res.status(result.status).json({
         error: "Portal webhook failed",
-        details: result.error || "Unknown error",
+        details: result.data.error || "Unknown error",
       });
     }
 
-    return res.status(200).json({ success: true, intakeId: result.id });
+    return res.status(200).json({ success: true, intakeId: result.data.id });
   } catch (err) {
     console.error("Portal webhook error:", err);
     return res.status(500).json({
