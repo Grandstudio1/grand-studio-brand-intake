@@ -409,6 +409,9 @@ function SectionFundamentals({ data, onChange }) {
       <Question label="Website URL"><TextInput value={d.url || ""} onChange={(v) => set("url", v)} placeholder="https://... or none" /></Question>
       <Question label="CTA style" hint="How does your brand typically ask people to take action?"><TextInput value={d.ctaStyle || ""} onChange={(v) => set("ctaStyle", v)} placeholder='e.g. "Gentle and inviting", "Direct and bold", "Conversational — like a friend recommending something"' multiline /></Question>
       <Question label="Industry"><ChipGroup options={INDUSTRY_OPTIONS} selected={d.industry} onToggle={(v) => set("industry", v)} /></Question>
+      {d.industry === "Other" && (
+        <Question label="What industry are you in?"><TextInput value={d.industryOther || ""} onChange={(v) => set("industryOther", v)} placeholder="e.g. Automotive, Agriculture, Legal..." /></Question>
+      )}
       <Question label="Business stage"><ChipGroup options={STAGE_OPTIONS} selected={d.stage} onToggle={(v) => set("stage", v)} /></Question>
       <Question label="Business model" hint="Select all that apply"><ChipGroup options={MODEL_OPTIONS} selected={d.model} onToggle={(v) => set("model", v)} multi /></Question>
       <Question label="What does the business do & what makes it stand out?" hint="2–4 sentences"><TextInput value={d.description || ""} onChange={(v) => set("description", v)} placeholder="Describe your business..." multiline /></Question>
