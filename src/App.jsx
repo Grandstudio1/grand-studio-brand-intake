@@ -20,6 +20,12 @@ const SECTIONS = [
   { id: "brief", title: "Your Brief", icon: "📋" },
 ];
 
+// Sections clients see in full intake (skips Visual Style, Color Palette, Typography, Composition — staff fills those from brand guidelines)
+const CLIENT_SECTIONS = [
+  "welcome", "fundamentals", "backstory", "vision", "products", "identity",
+  "audience", "voice", "signals", "state", "goals", "content", "brief",
+];
+
 const QUICK_SECTIONS = [
   "welcome", "fundamentals", "backstory", "vision", "products",
   "audience", "voice", "state", "goals", "content", "brief",
@@ -959,7 +965,7 @@ export default function BrandIntakeApp() {
   const activeSections = mode
     ? (mode === "quick"
       ? SECTIONS.filter((s) => QUICK_SECTIONS.includes(s.id))
-      : SECTIONS)
+      : SECTIONS.filter((s) => CLIENT_SECTIONS.includes(s.id)))
     : [SECTIONS[0]];
 
   const handleStart = (m) => { setMode(m); setCurrentSection(1); };
